@@ -1,0 +1,101 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HomeApp from '../../components/HomeApp';
+import { fetchStoreFullDataSSR } from '../../lib/backend';
+import type { StoreFullData, FrontendProduct } from '../../lib/backend';
+import { warmImageCache } from '../../lib/imageWarmer';
+
+const { storeId } = Astro.params;
+
+let storeData: StoreFullData | null = null;
+let ssrError: string | null = null;
+
+if (storeId) {
+  try {
+    storeData = await fetchStoreFullDataSSR(storeId);
+    // Warm image proxy cache in background — don't block the response
+    const bannerUrl = storeData?.customization?.bannerUrl;
+    const collectionImages = (storeData?.customization?.collections || [])
+      .filter((c: any) => c.image)
+      .map((c: any) => ({ url: c.image }));
+    warmImageCache(storeId, bannerUrl, collectionImages).catch(() => {});
+  } catch (e: any) {
+    ssrError = e.message || "Erro ao carregar dados da loja";
+  }
+}
+
+// Create slim products for SSR — strip verbose fields to reduce HTML payload
+// Full data will be loaded client-side after hydration
+let slimStoreData: StoreFullData | null = null;
+if (storeData) {
+  const slimProducts: FrontendProduct[] = storeData.products.map(p => ({
+    ...p,
+    description: "",           // Only used in ProductModal — loaded client-side
+    shortDescription: null,    // Only used in ProductModal — loaded client-side
+    reviews: [],               // Only used in ProductModal — loaded client-side
+  }));
+  slimStoreData = {
+    customization: storeData.customization,
+    products: slimProducts,
+    sections: storeData.sections,
+    hasBlockLayout: storeData.hasBlockLayout,
+    categories: storeData.categories,
+  };
+}
+
+const bannerUrl = storeData?.customization?.bannerUrl;
+const storeName = storeData?.customization?.storeName || "Vitrine";
+const storeDescription = storeData?.customization?.storeDescription || "";
+const primaryColor = storeData?.customization?.primaryColor || "#000000";
+const accentColor = storeData?.customization?.accentColor || "#FF6B6B";
+
+// Determine OG image: banner > first collection image > first product image > none
+const ogImage = bannerUrl
+  || storeData?.customization?.collections?.[0]?.image
+  || storeData?.products?.[0]?.images?.[0]
+  || "";
+
+// Determine LCP image: banner > first collection image (used in banner carousel)
+// This is what the browser will paint as the Largest Contentful Paint
+const lcpImageUrl = bannerUrl
+  || storeData?.customization?.collections?.find((c: any) => c.image)?.image
+  || null;
+---
+
+<BaseLayout
+  title={`${storeName} - Loja Online`}
+  description={storeDescription}
+  bannerUrl={bannerUrl}
+  primaryColor={primaryColor}
+  accentColor={accentColor}
+  ogImage={ogImage}
+  lcpImageUrl={lcpImageUrl}
+>
+  {storeData ? (
+    <HomeApp
+      client:visible
+      initialStoreData={slimStoreData}
+      storeId={storeId!}
+      hasFullSSRData={false}
+    />
+  ) : ssrError ? (
+    <div class="app-shell flex items-center justify-center bg-zinc-50 min-h-screen">
+      <div class="text-center p-8">
+        <div class="h-16 w-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
+          <span class="text-2xl">!</span>
+        </div>
+        <p class="text-red-500 font-semibold mb-2">Erro ao carregar a loja</p>
+        <p class="text-zinc-500 text-sm mb-4">{ssrError}</p>
+        <button onclick="window.location.reload()" class="px-6 py-3 bg-black text-white rounded-2xl text-sm font-bold hover:bg-zinc-900 transition-colors active:scale-95">
+          Tentar novamente
+        </button>
+      </div>
+    </div>
+  ) : (
+    <div class="app-shell flex items-center justify-center bg-zinc-50 min-h-screen">
+      <div class="text-center p-8">
+        <p class="text-zinc-500">Loja não encontrada.</p>
+      </div>
+    </div>
+  )}
+</BaseLayout>

@@ -1,0 +1,80 @@
+---
+import '../styles/app.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  bannerUrl?: string | null;
+  primaryColor?: string;
+  accentColor?: string;
+  ogImage?: string;
+  lcpImageUrl?: string | null;
+}
+
+const {
+  title = 'Vitrine',
+  description = 'Loja Online',
+  bannerUrl,
+  primaryColor,
+  accentColor,
+  ogImage,
+  lcpImageUrl,
+} = Astro.props;
+
+// Build optimized LCP image URL for preload — MUST match optimizeImageUrl() logic
+// so the browser reuses the preloaded image instead of downloading it twice.
+// Priority: explicit lcpImageUrl > bannerUrl
+const lcpSrc = lcpImageUrl || bannerUrl;
+let optimizedLcpUrl: string | null = null;
+if (lcpSrc) {
+  if (lcpSrc.includes('picsum.photos')) {
+    const separator = lcpSrc.includes('?') ? '&' : '?';
+    optimizedLcpUrl = `${lcpSrc}${separator}w=1280&grayscale=no`;
+  } else if (lcpSrc.includes('images.unsplash.com')) {
+    const baseUrl = lcpSrc.split('?')[0];
+    optimizedLcpUrl = `${baseUrl}?w=1280&q=75&auto=format`;
+  } else if (lcpSrc.includes('cdn.') || lcpSrc.includes('cloudflare')) {
+    const separator = lcpSrc.includes('?') ? '&' : '?';
+    optimizedLcpUrl = `${lcpSrc}${separator}width=1280`;
+  } else {
+    optimizedLcpUrl = `/api/img?src=${encodeURIComponent(lcpSrc)}&w=1280&q=75`;
+  }
+}
+---
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- OG Tags -->
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+
+    <!-- Theme color for mobile browsers -->
+    {primaryColor && <meta name="theme-color" content={primaryColor} />}
+
+    <!-- Preconnect to API origin -->
+    <link rel="preconnect" href="https://bkendvitrine.gustavonv.workers.dev" />
+    <link rel="dns-prefetch" href="https://uploadimagem.com" />
+    <link rel="dns-prefetch" href="https://i.imgur.com" />
+    <link rel="dns-prefetch" href="https://images.unsplash.com" />
+
+    <!-- Preload critical fonts — Inter 400/700 most used -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-400.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-700.woff2" crossorigin />
+
+    <!-- Preload LCP image — URL matches optimizeImageUrl() so browser reuses it -->
+    {optimizedLcpUrl && (
+      <link rel="preload" as="image" href={optimizedLcpUrl} fetchpriority="high" />
+    )}
+  </head>
+  <body class="antialiased">
+    <slot />
+  </body>
+</html>

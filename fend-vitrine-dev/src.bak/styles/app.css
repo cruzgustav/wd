@@ -1,0 +1,118 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-primary: var(--primary);
+}
+
+@layer base {
+  html,
+  body {
+    @apply text-gray-900 bg-gray-50;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ========================================
+   APP SHELL — full-screen, like a native app
+   ======================================== */
+.app-shell {
+  position: relative;
+  min-height: 100dvh;
+  background: var(--background, #ffffff);
+  color: var(--text, #000000);
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Full-screen app overlay — used by CategoryModal, cart, FavoritesModal */
+.app-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #ffffff;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ========================================
+   CONTENT CONTAINER — desktop max-width
+   ======================================== */
+.store-container {
+  width: 100%;
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 1024px) {
+  .store-container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+/* ========================================
+   ANIMATIONS
+   ======================================== */
+@keyframes slideUpModal {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInFromBottom {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-up-modal {
+  animation: slideUpModal 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+.animate-slide-in-bottom {
+  animation: slideInFromBottom 0.3s ease-out forwards;
+}
+
+/* Better touch targets on mobile */
+@media (hover: none) {
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Prevent overscroll bounce on iOS */
+body {
+  overscroll-behavior: none;
+}
+
+/* Selection color */
+::selection {
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+/* ========================================
+   DESKTOP PRODUCT CARD HOVER
+   ======================================== */
+@media (min-width: 768px) {
+  .product-card-grid article:hover .product-img {
+    transform: scale(1.05);
+  }
+  .product-card-grid article .product-img {
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}

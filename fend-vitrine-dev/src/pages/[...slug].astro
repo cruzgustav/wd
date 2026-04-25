@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomeApp from '../components/HomeApp';
+
+// Extract storeId from the first slug segment
+const slug = Astro.params.slug;
+const storeId = Array.isArray(slug) ? slug[0] : slug;
+
+if (!storeId) {
+  return Astro.redirect('/');
+}
+---
+
+<BaseLayout title="Vitrine - Loja Online">
+  <HomeApp client:visible storeId={storeId} />
+</BaseLayout>

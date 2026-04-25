@@ -1,0 +1,448 @@
+@import 'tailwindcss';
+
+/* Self-hosted Inter — no external request needed */
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url('../assets/fonts/inter-latin-400.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 700; font-display: swap; src: url('../assets/fonts/inter-latin-700.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+@layer base {
+  html,
+  body {
+    @apply text-gray-900 bg-gray-50;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ========================================
+   APP SHELL — full-screen, like a native app
+   ======================================== */
+.app-shell {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--background, #ffffff);
+  color: var(--text, #000000);
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Full-screen app overlay — used by CategoryModal, cart, FavoritesModal */
+.app-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #ffffff;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ========================================
+   CONTENT CONTAINER — desktop max-width
+   ======================================== */
+.store-container {
+  width: 100%;
+  max-width: 1280px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 768px) {
+  .store-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .store-container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+/* ========================================
+   ANIMATIONS — GPU-accelerated, lightweight
+   ======================================== */
+@keyframes slideUpModal {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInFromBottom {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideInFromRight {
+  from { opacity: 0; transform: translateX(100%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.animate-slide-up-modal {
+  animation: slideUpModal 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s ease-out forwards;
+}
+
+.animate-slide-in-bottom {
+  animation: slideInFromBottom 0.3s ease-out forwards;
+}
+
+.animate-slide-in-right {
+  animation: slideInFromRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ========================================
+   INFINITE SCROLL SPINNER — minimal weight
+   ======================================== */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.infinite-scroll-spinner {
+  width: 24px;
+  height: 24px;
+  border: 2.5px solid #e4e4e7;
+  border-top-color: #71717a;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* ========================================
+   SKELETON SHIMMER — lightweight pulse
+   No will-change — browser handles it via
+   animation-only compositing
+   ======================================== */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #f4f4f5 25%,
+    #e4e4e7 37%,
+    #f4f4f5 63%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
+}
+
+/* Disable shimmer on low-end devices / reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+    background: #f0f0f0;
+  }
+  .product-card-reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ========================================
+   PRODUCT CARD REVEAL — staggered fade-in
+   Faster on mobile (less jank), smoother on desktop
+   ======================================== */
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Mobile: simpler animation for better performance */
+@keyframes cardRevealMobile {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.product-card-reveal {
+  animation: cardReveal 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation-fill-mode: both;
+}
+
+/* On mobile, use simpler animation — translateY causes layout thrash */
+@media (max-width: 767px) {
+  .product-card-reveal {
+    animation-name: cardRevealMobile;
+    animation-duration: 0.2s;
+  }
+}
+
+/* ========================================
+   OFF-SCREEN SECTIONS — skip rendering
+   until they scroll into view
+   ======================================== */
+.offscreen-section {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 400px;
+}
+
+/* ========================================
+   PRODUCT CARD — performance optimizations
+   content-visibility: auto skips off-screen rendering
+   contain-intrinsic-size prevents layout shift
+   ======================================== */
+.product-card-grid > div {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 320px;
+}
+
+/* Skeleton cards don't need content-visibility */
+.product-card-skeleton {
+  content-visibility: visible;
+}
+
+/* ========================================
+   DESKTOP PRODUCT CARD HOVER — GPU-accelerated
+   ======================================== */
+@media (min-width: 768px) {
+  .product-card-grid article:hover .product-img {
+    transform: scale(1.05);
+  }
+  .product-card-grid article .product-img {
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .product-card-grid article:hover {
+    transform: translateY(-2px);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .product-card-grid article {
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* ========================================
+   CART DRAWER — Desktop slides from right
+   ======================================== */
+@media (min-width: 768px) {
+  .cart-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 49;
+    background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    animation: fadeIn 0.2s ease-out forwards;
+  }
+
+  .cart-drawer-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 51;
+    width: 420px;
+    max-width: 90vw;
+    background: #ffffff;
+    box-shadow: -8px 0 30px rgba(0, 0, 0, 0.12);
+    animation: slideInFromRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+
+@media (max-width: 767px) {
+  .cart-drawer-backdrop {
+    display: none;
+  }
+  .cart-drawer-panel {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: #ffffff;
+    overflow-y: auto;
+    animation: slideInFromBottom 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+
+/* ========================================
+   PRODUCT MODAL — Full-screen on desktop
+   ======================================== */
+@media (min-width: 768px) {
+  .product-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    animation: fadeIn 0.2s ease-out forwards;
+  }
+
+  .product-modal-content {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    flex-direction: row;
+    background: #ffffff;
+    overflow: hidden;
+    animation: fadeIn 0.25s ease-out forwards;
+  }
+
+  .product-modal-media {
+    width: 55%;
+    max-width: 720px;
+    height: 100%;
+    background: #fafafa;
+    border-right: 1px solid #f4f4f5;
+    flex-shrink: 0;
+  }
+
+  .product-modal-info {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 767px) {
+  .product-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: #ffffff;
+    animation: fadeIn 0.15s ease-out forwards;
+  }
+  .product-modal-content {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .product-modal-media {
+    /* On mobile the media is handled inside the component inline */
+  }
+  .product-modal-info {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+}
+
+/* Large screens — constrain image side so info panel isn't too narrow */
+@media (min-width: 1440px) {
+  .product-modal-media {
+    width: 50%;
+    max-width: 800px;
+  }
+}
+
+/* Mobile bottom safe area for fixed bar */
+.safe-area-bottom {
+  padding-bottom: calc(3.5 * 0.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Better touch targets on mobile */
+@media (hover: none) {
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Prevent overscroll bounce on iOS */
+body {
+  overscroll-behavior: none;
+}
+
+/* Selection color */
+::selection {
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+/* Desktop scrollbar */
+@media (min-width: 768px) {
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #d4d4d8;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #a1a1aa;
+  }
+}
+
+/* ========================================
+   IMAGE LOADING — smooth opacity transition
+   ======================================== */
+.product-img {
+  transition: opacity 0.2s ease-out;
+}
+
+/* ========================================
+   CONTAINMENT — isolate card rendering
+   ======================================== */
+@media (min-width: 768px) {
+  .product-card-grid > div {
+    contain: layout style;
+  }
+}
+
+/* ========================================
+   SEARCH SCREEN — slide up animation
+   ======================================== */
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+/* ========================================
+   CLS PREVENTION — reserve space for images
+   Prevents layout shift when images load
+   ======================================== */
+.banner-img-container {
+  aspect-ratio: 4 / 1;
+}
+
+@media (min-width: 768px) {
+  .banner-img-container {
+    aspect-ratio: 16 / 5;
+  }
+}
+
+@media (min-width: 1024px) {
+  .banner-img-container {
+    aspect-ratio: 16 / 4;
+  }
+}
+
+/* Product card image container — reserve space */
+.product-card-img {
+  aspect-ratio: 1 / 1;
+  contain: layout style;
+}
+
+/* Story image — circular */
+.story-img {
+  aspect-ratio: 1 / 1;
+}
